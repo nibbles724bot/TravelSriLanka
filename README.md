@@ -1,6 +1,8 @@
 # 跟小象去斯里蘭卡玩 10 天 🐘
 
-可愛風格的斯里蘭卡 10 天行程。用瀏覽器打開 `index.html` 就能看，裡面有會走路的小象地圖、每日集章任務和行李清單。
+可愛風格的斯里蘭卡 10 天行程。線上版：https://nibbles724bot.github.io/TravelSriLanka/
+
+每一天都有自己的網址，例如第 6 天是 https://nibbles724bot.github.io/TravelSriLanka/day/6/ 。
 
 建議 1 月下旬到 3 月中出發。
 
@@ -25,3 +27,7 @@
 - **手機**：操作方式像 App，可以從瀏覽器選單「加入主畫面」，開過一次後離線也能看。
 
 完整來源列在網頁最下方。
+
+## 修改行程
+
+只改 `index.html`，改完執行 `python3 build.py`，會重新產生 `day/1` 到 `day/10` 的每日頁面。

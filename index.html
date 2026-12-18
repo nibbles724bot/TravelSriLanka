@@ -1,10 +1,19 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" data-root="./" data-day="0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- meta：由 build.py 產生 -->
 <title>跟小象去斯里蘭卡玩 10 天</title>
 <meta name="description" content="可愛風格的斯里蘭卡 10 天行程：獅子岩、茶園、高山火車、小象與鯨魚。含簽證、火車現況與預算。">
+<link rel="canonical" href="https://nibbles724bot.github.io/TravelSriLanka/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="跟小象去斯里蘭卡玩 10 天">
+<meta property="og:title" content="跟小象去斯里蘭卡玩 10 天">
+<meta property="og:description" content="可愛風格的斯里蘭卡 10 天行程：獅子岩、茶園、高山火車、小象與鯨魚。含簽證、火車現況與預算。">
+<meta property="og:url" content="https://nibbles724bot.github.io/TravelSriLanka/">
+<meta property="og:image" content="https://nibbles724bot.github.io/TravelSriLanka/icon-512.png">
+<!-- /meta -->
 <meta name="theme-color" content="#a6e1da">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -57,6 +66,7 @@ svg{display:block}
 .quest input{appearance:none;flex:none;width:40px;height:40px;margin:0;border:2.5px dashed var(--ink);border-radius:50%;display:grid;place-items:center;cursor:pointer}
 .quest input:checked{border:0;background:var(--hibiscus);animation:stamp .25s ease-out}
 .quest input:checked::after{content:"";width:26px;height:26px;background:#fff;clip-path:path("M13 12c5 0 9 5 8 9-1 5-5 2-8 2s-7 3-8-2c-1-4 3-9 8-9zM5 8a3 4 0 1 1 0 .1zM10 4a3 4 0 1 1 0 .1zM16 6a3 4 0 1 1 0 .1zM1 12a3 3 0 1 1 0 .1z")}
+.share{display:block;width:fit-content;text-align:left;font:inherit;color:var(--ink);background:none;border:0;padding:10px 0;margin-top:6px;min-height:44px;text-decoration:underline;text-underline-offset:.25em;cursor:pointer}
 @keyframes stamp{from{transform:scale(1.7) rotate(-20deg)}}
 .band{padding:88px 32px}
 .band>div{max-width:1000px;margin:auto}
@@ -312,6 +322,9 @@ const places=[['尼甘布',7.21,79.84,'1',-19,6,'end'],['錫吉里耶',7.957,80.
 const coast=[[9.83,80.23],[9.6,80.45],[9.27,80.82],[8.95,81],[8.57,81.23],[8.1,81.45],[7.72,81.7],[7.3,81.86],[6.85,81.84],[6.5,81.65],[6.3,81.45],[6.12,81.12],[6.03,80.79],[5.92,80.59],[5.95,80.45],[6.03,80.21],[6.24,80.05],[6.7,79.9],[7.21,79.83],[7.58,79.79],[8,79.72],[8.3,79.75],[8.55,79.93],[8.98,79.88],[9.1,80.1],[9.4,80.05],[9.6,79.93],[9.75,79.95]];
 const xy=([a,o])=>[(o-79.4)*150,(9.95-a)*150];
 const $=s=>document.querySelector(s), map=$('#map'), NS='http://www.w3.org/2000/svg';
+// 每一天都有自己的網址：day/1/ 到 day/10/，總覽是首頁
+const ROOT=document.documentElement.dataset.root, BASE_TITLE='跟小象去斯里蘭卡玩 10 天';
+const dayURL=i=>i?`${ROOT}day/${i}/`:ROOT;
 // Catmull-Rom，把座標點連成圓滑曲線
 function curve(pts,closed){const n=pts.length,g=i=>closed?pts[(i+n)%n]:pts[Math.max(0,Math.min(n-1,i))];const out=[];
  for(let i=0;i<(closed?n:n-1);i++){const[a,b,c,d]=[g(i-1),g(i),g(i+1),g(i+2)];out.push(`C${b.map((v,k)=>(v+(c[k]-a[k])/6).toFixed(1))} ${c.map((v,k)=>(v-(d[k]-b[k])/6).toFixed(1))} ${c.map(v=>v.toFixed(1))}`)}
@@ -323,7 +336,7 @@ map.innerHTML=`<path d="${land.start}${land.segs.join('')}Z" fill="#dcef9f" stro
 <g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"><path d="M335 560q10-10 20 0t20 0M-15 230q10-10 20 0t20 0M320 130q10-10 20 0t20 0"/></g>
 <use href="#whale" transform="translate(255 572) scale(.6)"/><use href="#palm" transform="translate(120 130) scale(.75)"/><use href="#lion" transform="translate(262 312) scale(.5)"/>
 <path id="route" d="${route.start}${route.segs.join('')}" fill="none" stroke="#e0426c" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 11"/>
-${places.map((p,i)=>{const[x,y]=stops[i];const l=i==0?'1、10':i==1?'2、3':p[3];return`<a href="#d${p[3]}" class="pin" data-p="${i}" aria-label="第 ${l} 天，${p[0]}"><circle cx="${x}" cy="${y}" r="13"/><text class="num" x="${x}" y="${y+5}">${p[3]}</text><text ${i>0&&i<6?'class="inland"':''} x="${x+p[4]}" y="${y+p[5]}" text-anchor="${p[6]}">${p[0]}</text></a>`}).join('')}
+${places.map((p,i)=>{const[x,y]=stops[i];const l=i==0?'1、10':i==1?'2、3':p[3];return`<a href="${dayURL(+p[3])}" class="pin" data-p="${i}" aria-label="第 ${l} 天，${p[0]}"><circle cx="${x}" cy="${y}" r="13"/><text class="num" x="${x}" y="${y+5}">${p[3]}</text><text ${i>0&&i<6?'class="inland"':''} x="${x+p[4]}" y="${y+p[5]}" text-anchor="${p[6]}">${p[0]}</text></a>`}).join('')}
 <g id="walker" style="pointer-events:none"><use href="#elephant" transform="translate(-29 -66) scale(.58)"/></g>`;
 // 每一站在路線上的距離
 const probe=document.createElementNS(NS,'path');const at=[0];
@@ -337,37 +350,46 @@ function go(d){if(d===current)return;current=d;const to=d===9?at[8]:at[days[d].p
  const from=pos,t0=performance.now();(function f(t){const k=Math.max(0,Math.min(1,(t-t0)/900)),e=k*k*(3-2*k);put(from+(to-from)*e);if(k<1)raf=requestAnimationFrame(f)})(t0)}
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch{return{}}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const quests=load('sl-quests'),packed=load('sl-pack');
-$('#days').innerHTML=days.map((d,i)=>`<article class="day" id="d${i+1}"><svg class="sticker" viewBox="0 0 100 100" aria-hidden="true"><use href="#${d.s}"/></svg><div><div class="head"><p class="n">第 ${i+1} 天</p><h3>${d.t}</h3></div><ul class="plan">${d.plan.map(([a,b])=>`<li><span>${a}</span>${b}</li>`).join('')}</ul><p class="stay">${d.stay}</p><label class="quest"><input type="checkbox" data-i="${i}" ${quests[i]?'checked':''}>${d.q}</label></div></article>`).join('');
+$('#days').innerHTML=days.map((d,i)=>`<article class="day" id="d${i+1}"><svg class="sticker" viewBox="0 0 100 100" aria-hidden="true"><use href="#${d.s}"/></svg><div><div class="head"><p class="n">第 ${i+1} 天</p><h3>${d.t}</h3></div><ul class="plan">${d.plan.map(([a,b])=>`<li><span>${a}</span>${b}</li>`).join('')}</ul><p class="stay">${d.stay}</p><label class="quest"><input type="checkbox" data-i="${i}" ${quests[i]?'checked':''}>${d.q}</label><button type="button" class="share" data-i="${i+1}">分享這一天</button></div></article>`).join('');
+$('#days').addEventListener('click',async e=>{const b=e.target.closest('.share');if(!b)return;const i=+b.dataset.i,url=new URL(dayURL(i),location).href;
+ try{if(navigator.share)return await navigator.share({title:`第 ${i} 天：${days[i-1].t}`,url});await navigator.clipboard.writeText(url);b.textContent='已複製網址';setTimeout(()=>b.textContent='分享這一天',2000)}catch{}});
 $('#days').onchange=e=>{quests[e.target.dataset.i]=e.target.checked;save('sl-quests',quests);marks()};
 const items=['護照與簽證許可文件','2 吋照片 2 張','60 美元現金','回程機票與訂房紙本','遮肩過膝的衣服','薄外套','好走又好脫的鞋','防曬與帽子','防蚊液','暈車暈船藥','腸胃藥與個人藥品','轉接頭與行動電源','旅遊保險','望遠鏡'];
 $('#checks').innerHTML=items.map((t,i)=>`<li><label><input type="checkbox" data-i="${i}" ${packed[i]?'checked':''}>${t}</label></li>`).join('');
 $('#checks').onchange=e=>{packed[e.target.dataset.i]=e.target.checked;save('sl-pack',packed)};
 put(0);go(0);
 const els=[...document.querySelectorAll('.day')];
-function track(){if(app.matches)return;let d=0;els.forEach((el,i)=>{if(el.getBoundingClientRect().top<innerHeight*.45)d=i});go(d)}
+let shown=-1;
+function showDay(i){if(i===shown)return;shown=i;const h=app.matches&&!$('#trip').classList.contains('active')?location.hash:'';
+ history.replaceState(history.state,'',dayURL(i)+h);document.title=i?`第 ${i} 天：${days[i-1].t}｜${BASE_TITLE}`:BASE_TITLE}
+function track(){if(app.matches)return;let d=0;els.forEach((el,i)=>{if(el.getBoundingClientRect().top<innerHeight*.45)d=i});go(d);
+ const y=innerHeight*.45,inTrip=els[0].getBoundingClientRect().top<y&&$('#trip').getBoundingClientRect().bottom>y;showDay(inTrip?d+1:0)}
+const legacy=/^#d(\d+)$/.exec(location.hash),start=legacy?Math.min(10,+legacy[1]):+document.documentElement.dataset.day;
 
 // 手機 App 版：底部分頁、左右滑動換天
-const pager=$('#days'),chips=$('#chips'),intro=$('.intro'),trip=$('#trip'),main=$('main');let page=0;
+const pager=$('#days'),chips=$('#chips'),intro=$('.intro'),trip=$('#trip'),main=$('main');let page=start;
 chips.innerHTML=['總覽',...days.map((_,i)=>i+1)].map((t,i)=>`<button type="button" ${i?`aria-label="第 ${i} 天"`:''}>${t}</button>`).join('');
 function marks(){[...chips.children].forEach((c,i)=>c.classList.toggle('done',i>0&&!!quests[i-1]))}
 function setPage(i){page=i;[...chips.children].forEach((c,k)=>k===i?c.setAttribute('aria-current','true'):c.removeAttribute('aria-current'));
- const c=chips.children[i];chips.scrollTo({left:c.offsetLeft-(chips.clientWidth-c.offsetWidth)/2,behavior:calm()});go(Math.max(0,i-1))}
+ const c=chips.children[i];chips.scrollTo({left:c.offsetLeft-(chips.clientWidth-c.offsetWidth)/2,behavior:calm()});go(Math.max(0,i-1));if(trip.classList.contains('active'))showDay(i)}
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
 const slide=(i,b=calm())=>pager.scrollTo({left:i*pager.clientWidth,behavior:b});
 pager.addEventListener('scroll',()=>{if(!app.matches||!pager.clientWidth)return;const i=Math.round(pager.scrollLeft/pager.clientWidth);if(i!==page)setPage(i)},{passive:true});
 chips.onclick=e=>{const i=[...chips.children].indexOf(e.target);if(i>=0)slide(i)};
-map.addEventListener('click',e=>{const a=e.target.closest('a');if(!a||!app.matches)return;e.preventDefault();slide(+a.getAttribute('href').slice(2))});
+map.addEventListener('click',e=>{const a=e.target.closest('.pin');if(!a)return;e.preventDefault();const i=+a.querySelector('.num').textContent;app.matches?slide(i):$('#d'+i).scrollIntoView({behavior:calm()})});
 function tab(){if(!app.matches)return;const h=location.hash.slice(1),d=/^d(\d+)$/.exec(h),id=['when','visa','budget','pack'].includes(h)?h:'trip';
  [...main.children].forEach(el=>el.classList.toggle('active',el.id===id||(id==='visa'&&el.tagName==='FOOTER')));
  document.querySelectorAll('.tabs a').forEach(a=>a.hash==='#'+id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  main.scrollTop=0;scrollTo(0,0);
- if(id==='trip'){const i=d?Math.min(10,+d[1]):page;slide(i,'instant');setPage(i)}}
+ if(id==='trip'){const i=d?Math.min(10,+d[1]):page;slide(i,'instant');shown=-1;setPage(i)}else{shown=-1;history.replaceState(history.state,'',dayURL(page)+location.hash)}}
 function layout(){if(app.matches){pager.prepend(intro);map.setAttribute('viewBox','-25 262 430 366');tab()}
  else{trip.prepend(intro);map.setAttribute('viewBox','-25 5 430 625');track()}}
 app.addEventListener('change',layout);addEventListener('hashchange',tab);
 addEventListener('resize',()=>{if(app.matches&&trip.classList.contains('active'))slide(page,'instant')});
-addEventListener('scroll',track,{passive:true});marks();layout();
-if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
+addEventListener('scroll',track,{passive:true});marks();
+if(start&&!app.matches)$('#d'+start).scrollIntoView({behavior:'instant'});
+layout();
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register(ROOT+'sw.js');
 </script>
 </body>
 </html>
