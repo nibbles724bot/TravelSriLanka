@@ -52,7 +52,7 @@ svg{display:block}
 .intro{padding:80px 0 24px}
 .intro>p{max-width:34em;margin-top:20px}
 .notice{background:#fff;border-left:12px solid var(--hibiscus);padding:16px 20px;border-radius:4px 20px 20px 4px}
-.day{display:grid;grid-template-columns:112px 1fr;gap:24px;padding:44px 0;position:relative;scroll-margin-top:56px}
+.day{display:grid;grid-template-columns:112px 1fr;gap:24px;padding:44px 0;position:relative;scroll-margin-top:100px}
 .day:not(:last-child)::before{content:"";position:absolute;left:55px;top:160px;bottom:-40px;border-left:5px dotted #fff}
 .sticker{width:112px;height:112px;position:relative;filter:drop-shadow(3px 0 #fff) drop-shadow(-3px 0 #fff) drop-shadow(0 3px #fff) drop-shadow(0 -3px #fff)}
 .day:nth-child(odd) .sticker{transform:rotate(-6deg)}
@@ -86,10 +86,23 @@ td small{display:block;font-size:.85rem;line-height:1.4}
 .checks label{display:flex;gap:12px;padding:7px 0;break-inside:avoid;cursor:pointer}
 .checks input{width:22px;height:22px;margin-top:5px;accent-color:var(--leaf);flex:none}
 .src{margin-top:20px;padding-left:1.3em;font-size:1rem}
-.tabs,.chips,.install{display:none}
+/* 桌機：頂端選單 */
+body{padding-top:64px}
+.tabs{display:flex;align-items:center;gap:4px;position:fixed;z-index:10;top:0;left:0;right:0;height:64px;padding:0 max(32px,calc((100vw - 1240px)/2 + 32px));background:var(--sea);border-bottom:4px dotted #fff}
+.tabs a{display:flex;align-items:center;gap:6px;padding:6px 16px 6px 10px;border-radius:999px;text-decoration:none;line-height:1.4}
+.tabs svg{width:30px;height:30px;flex:none}
+.tabs a:hover{background:#ffffffb3}
+.tabs a[aria-current]{background:var(--mango)}
+.tabs .brand{margin-right:auto;font-size:1.2rem;padding-left:4px}
+.tabs .brand svg{width:40px;height:40px}
+.map{top:64px;height:calc(100vh - 64px)}
+section[id]{scroll-margin-top:64px}
+.chips,.install{display:none}
 /* 手機：App 版面 */
 @media(max-width:860px){
  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+ body{padding-top:0}
+ .tabs .brand{display:none}
  body{display:flex;flex-direction:column;height:100dvh;-webkit-tap-highlight-color:transparent}
  main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;background:#fff}
  main>:not(.active){display:none}
@@ -127,10 +140,11 @@ td small{display:block;font-size:.85rem;line-height:1.4}
  .months :is(th,td){display:block;padding:0;border:0}
  .months th{font-size:1.3rem}
  .months .best{padding:14px 12px}
- .tabs{display:flex;flex:none;background:#fff;border-top:2px solid var(--sea);padding:6px 8px calc(env(safe-area-inset-bottom) + 6px)}
+ .tabs{position:static;height:auto;gap:0;border-bottom:0;display:flex;flex:none;background:#fff;border-top:2px solid var(--sea);padding:6px 8px calc(env(safe-area-inset-bottom) + 6px)}
  .tabs a{flex:1;display:grid;justify-items:center;text-decoration:none;font-size:.8rem;line-height:1.3;padding:4px 0;border-radius:16px}
  .tabs svg{width:34px;height:34px;filter:grayscale(1);opacity:.6;transition:transform .2s}
- .tabs [aria-current]{color:var(--berry)}
+ .tabs a:hover{background:none}
+ .tabs a[aria-current]{color:var(--berry);background:none}
  .tabs [aria-current] svg{filter:none;opacity:1;transform:translateY(-3px) scale(1.15)}
  .tabs a:active,.chips button:active,.quest:active{transform:scale(.95)}
 }
@@ -299,6 +313,7 @@ td small{display:block;font-size:.85rem;line-height:1.4}
 </div></footer>
 </main>
 <nav class="tabs" aria-label="主選單">
+ <a class="brand" href="#trip"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#elephant"/></svg>跟小象去斯里蘭卡</a>
  <a href="#trip"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#elephant"/></svg>行程</a>
  <a href="#when"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#palm"/></svg>月份</a>
  <a href="#visa"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#plane"/></svg>行前</a>
@@ -323,7 +338,7 @@ const coast=[[9.83,80.23],[9.6,80.45],[9.27,80.82],[8.95,81],[8.57,81.23],[8.1,8
 const xy=([a,o])=>[(o-79.4)*150,(9.95-a)*150];
 const $=s=>document.querySelector(s), map=$('#map'), NS='http://www.w3.org/2000/svg';
 // 每一天都有自己的網址：day/1/ 到 day/10/，總覽是首頁
-const ROOT=document.documentElement.dataset.root, BASE_TITLE='跟小象去斯里蘭卡玩 10 天';
+const ROOT=new URL(document.documentElement.dataset.root,location.href).href, BASE_TITLE='跟小象去斯里蘭卡玩 10 天';
 const dayURL=i=>i?`${ROOT}day/${i}/`:ROOT;
 // Catmull-Rom，把座標點連成圓滑曲線
 function curve(pts,closed){const n=pts.length,g=i=>closed?pts[(i+n)%n]:pts[Math.max(0,Math.min(n-1,i))];const out=[];
@@ -363,7 +378,9 @@ let shown=-1;
 function showDay(i){if(i===shown)return;shown=i;const h=app.matches&&!$('#trip').classList.contains('active')?location.hash:'';
  history.replaceState(history.state,'',dayURL(i)+h);document.title=i?`第 ${i} 天：${days[i-1].t}｜${BASE_TITLE}`:BASE_TITLE}
 function track(){if(app.matches)return;let d=0;els.forEach((el,i)=>{if(el.getBoundingClientRect().top<innerHeight*.45)d=i});go(d);
- const y=innerHeight*.45,inTrip=els[0].getBoundingClientRect().top<y&&$('#trip').getBoundingClientRect().bottom>y;showDay(inTrip?d+1:0)}
+ const y=innerHeight*.45;let sec='trip';['when','visa','budget','pack'].forEach(id=>{if($('#'+id).getBoundingClientRect().top<y)sec=id});
+ document.querySelectorAll('.tabs a:not(.brand)').forEach(a=>a.hash==='#'+sec?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'));
+ const inTrip=els[0].getBoundingClientRect().top<y&&$('#trip').getBoundingClientRect().bottom>y;showDay(inTrip?d+1:0)}
 const legacy=/^#d(\d+)$/.exec(location.hash),start=legacy?Math.min(10,+legacy[1]):+document.documentElement.dataset.day;
 
 // 手機 App 版：底部分頁、左右滑動換天
@@ -379,7 +396,7 @@ chips.onclick=e=>{const i=[...chips.children].indexOf(e.target);if(i>=0)slide(i)
 map.addEventListener('click',e=>{const a=e.target.closest('.pin');if(!a)return;e.preventDefault();const i=+a.querySelector('.num').textContent;app.matches?slide(i):$('#d'+i).scrollIntoView({behavior:calm()})});
 function tab(){if(!app.matches)return;const h=location.hash.slice(1),d=/^d(\d+)$/.exec(h),id=['when','visa','budget','pack'].includes(h)?h:'trip';
  [...main.children].forEach(el=>el.classList.toggle('active',el.id===id||(id==='visa'&&el.tagName==='FOOTER')));
- document.querySelectorAll('.tabs a').forEach(a=>a.hash==='#'+id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ document.querySelectorAll('.tabs a:not(.brand)').forEach(a=>a.hash==='#'+id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  main.scrollTop=0;scrollTo(0,0);
  if(id==='trip'){const i=d?Math.min(10,+d[1]):page;slide(i,'instant');shown=-1;setPage(i)}else{shown=-1;history.replaceState(history.state,'',dayURL(page)+location.hash)}}
 function layout(){if(app.matches){pager.prepend(intro);map.setAttribute('viewBox','-25 262 430 366');tab()}
